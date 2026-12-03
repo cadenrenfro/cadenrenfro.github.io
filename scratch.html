@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real Estate Investing 101 | Caden Renfro</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+</head>
+<body>
+
+    <div class="site-header" id="top">
+        <div class="header-inner">
+            <h1 class="site-title">Real Estate Investing 101</h1>
+            <nav class="main-nav">
+                <a href="index.html">My Résumé</a>
+                <a href="app.html">Deal Analyzer App</a>
+                <a href="#metrics">Key Metrics</a>
+                <a href="#video">Video</a>
+                <a href="#data">Housing Data</a>
+            </nav>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <div class="hero">
+            <div class="hero-text">
+                <h2>Why I love rental properties</h2>
+                <p>Real estate is one of the few investments where you can use the bank's money, have tenants pay down your loan, and still get monthly cash flow. I've been studying how investors find and analyze deals, and this page is a quick guide to what I've learned so far.</p>
+                <p class="highlight">The big idea: a rental is a small business. If the numbers don't work on paper, they won't work in real life.</p>
+            </div>
+            <div class="hero-image">
+                <img src="images/rental-house.svg" alt="Illustration of a duplex rental property with a For Rent sign">
+            </div>
+        </div>
+
+        <div class="card" id="steps">
+            <h2>How to buy your first rental</h2>
+            <ol class="steps-list">
+                <li>Pick a market
+                    <ul>
+                        <li>Look for job growth and population growth</li>
+                        <li>Check that rents are high compared to home prices</li>
+                    </ul>
+                </li>
+                <li>Get your financing ready
+                    <ul>
+                        <li>Get pre-approved with a lender</li>
+                        <li>Save for a down payment, closing costs and reserves</li>
+                    </ul>
+                </li>
+                <li>Analyze deals
+                    <ul>
+                        <li>Estimate rent, vacancy and every expense</li>
+                        <li>Run the numbers in my <a href="app.html">deal analyzer</a></li>
+                    </ul>
+                </li>
+                <li>Make an offer and close</li>
+                <li>Find good tenants and manage the property</li>
+            </ol>
+        </div>
+
+        <div class="card" id="metrics">
+            <h2>Key metrics every investor should know</h2>
+            <div class="metric-grid">
+                <div class="metric">
+                    <h3>Cash Flow</h3>
+                    <p>Rent minus every expense and the mortgage. This is what actually hits your bank account each month.</p>
+                </div>
+                <div class="metric">
+                    <h3>Cap Rate</h3>
+                    <p>Net operating income divided by the purchase price. It shows the return as if you paid all cash.</p>
+                </div>
+                <div class="metric">
+                    <h3>Cash-on-Cash Return</h3>
+                    <p>Yearly cash flow divided by the cash you put in. Many investors aim for 8% or more.</p>
+                </div>
+                <div class="metric">
+                    <h3>The 1% Rule</h3>
+                    <p>A quick screen: monthly rent should be about 1% of the purchase price. It's not perfect, but it filters out bad deals fast.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" id="video">
+            <h2>Learn how to analyze a deal</h2>
+            <p>This BiggerPockets episode walks through analyzing a rental property as a complete beginner.</p>
+            <div class="video-wrapper">
+                <iframe src="https://www.youtube.com/embed/BUN5xrOqFWU" title="How to Analyze a Rental Property as a Complete Beginner" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
+
+        <div class="card" id="data">
+            <h2>Housing trends (interactive Tableau)</h2>
+            <p>This dashboard shows home ownership, prices and housing cost burden across North Central Texas counties. Hover and click to explore it.</p>
+            <div class="tableau-wrapper">
+                <tableau-viz src="https://public.tableau.com/views/Housingtrendanalysis/HouseOwnershipDashboard" toolbar="bottom" hide-tabs width="100%" height="700"></tableau-viz>
+            </div>
+        </div>
+
+        <div class="card cta">
+            <h2>Try it yourself</h2>
+            <p>I built a rental property deal analyzer that grades any deal from A to F.</p>
+            <a class="button" href="app.html">Open the Deal Analyzer</a>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        <p><a href="#top">Back to top</a> · <a href="index.html">Back to my résumé</a></p>
+        <p>© 2026 Caden Renfro</p>
+    </div>
+
+</body>
+</html>

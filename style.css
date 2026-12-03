@@ -1,0 +1,185 @@
+/* Stylesheet for the from-scratch real estate page */
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background-color: #f4f1ea;
+    color: #2b2b2b;
+    font-family: Georgia, "Times New Roman", serif;
+    line-height: 1.6;
+}
+
+h1, h2, h3 {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #1f3b2d;
+}
+
+a {
+    color: #b5523b;
+}
+
+/* Header */
+.site-header {
+    background-color: #1f3b2d;
+    padding: 20px 0;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.header-inner {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.site-title {
+    color: #f4f1ea;
+    margin: 0;
+    font-size: 26px;
+}
+
+.main-nav a {
+    color: #f4f1ea;
+    text-decoration: none;
+    margin-left: 18px;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 15px;
+}
+
+.main-nav a:hover {
+    color: #f3c969;
+}
+
+/* Layout */
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 30px 20px;
+}
+
+.hero {
+    display: flex;
+    gap: 30px;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.hero-text {
+    flex: 1;
+}
+
+.hero-image {
+    flex: 1;
+}
+
+.hero-image img {
+    width: 100%;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.highlight {
+    background-color: #fff6da;
+    border-left: 5px solid #f3c969;
+    padding: 12px 16px;
+    font-style: italic;
+}
+
+.card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 25px 30px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    scroll-margin-top: 100px;
+}
+
+.steps-list li {
+    margin-bottom: 8px;
+}
+
+.steps-list ul {
+    color: #555555;
+}
+
+.metric-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.metric {
+    background-color: #eaf3ee;
+    border-radius: 10px;
+    padding: 15px 20px;
+}
+
+.metric h3 {
+    margin-top: 0;
+}
+
+.video-wrapper iframe {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+}
+
+.tableau-wrapper {
+    width: 100%;
+    min-height: 700px;
+    overflow-x: auto;
+}
+
+.cta {
+    text-align: center;
+}
+
+.button {
+    display: inline-block;
+    background-color: #b5523b;
+    color: #ffffff;
+    padding: 12px 28px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: bold;
+}
+
+.button:hover {
+    background-color: #943f2c;
+}
+
+.footer {
+    text-align: center;
+    padding: 20px;
+    background-color: #1f3b2d;
+    color: #f4f1ea;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+.footer a {
+    color: #f3c969;
+}
+
+/* Phones */
+@media (max-width: 700px) {
+    .hero {
+        flex-direction: column;
+    }
+    .metric-grid {
+        grid-template-columns: 1fr;
+    }
+    .main-nav a {
+        margin-left: 0;
+        margin-right: 14px;
+    }
+}

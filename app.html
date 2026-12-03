@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rental Deal Analyzer | Caden Renfro</title>
+<style>
+  :root {
+    --green: #1f3b2d;
+    --green-light: #eaf3ee;
+    --cream: #f4f1ea;
+    --rust: #b5523b;
+    --gold: #f3c969;
+    --text: #2b2b2b;
+    --muted: #6b6b6b;
+    --good: #2f8a57;
+    --ok: #c89212;
+    --bad: #c0392b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--text);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  header {
+    background: var(--green);
+    color: var(--cream);
+    padding: 18px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  header h1 { margin: 0; font-size: 24px; }
+  header p { margin: 2px 0 0; font-size: 14px; opacity: .8; }
+  header a { color: var(--gold); text-decoration: none; margin-left: 16px; font-size: 15px; }
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 24px;
+  }
+  .panel {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+  }
+  h2 { font-size: 18px; color: var(--green); margin: 0 0 12px; }
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 18px 0 8px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .presets button {
+    border: 1px solid var(--green);
+    background: #fff;
+    color: var(--green);
+    border-radius: 20px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .presets button:hover { background: var(--green-light); }
+  .field {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    gap: 10px;
+  }
+  .field label { font-size: 14px; }
+  .field .input-wrap { position: relative; width: 140px; }
+  .field input {
+    width: 100%;
+    padding: 7px 8px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+    text-align: right;
+  }
+  .field input:focus { outline: 2px solid var(--gold); border-color: var(--gold); }
+  .unit { font-size: 12px; color: var(--muted); width: 26px; }
+  .right { display: flex; flex-direction: column; gap: 24px; }
+  .grade-card {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+  }
+  .grade {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    flex-shrink: 0;
+    transition: background .3s;
+  }
+  .grade .letter { font-size: 52px; font-weight: bold; line-height: 1; }
+  .grade .score { font-size: 13px; opacity: .9; }
+  .verdict { font-size: 22px; font-weight: bold; margin: 0 0 6px; }
+  .reasons { margin: 0; padding-left: 18px; font-size: 14px; color: #444; }
+  .reasons li { margin-bottom: 4px; }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .stat {
+    background: var(--green-light);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .stat .label { font-size: 12px; color: var(--muted); }
+  .stat .value { font-size: 20px; font-weight: bold; margin-top: 4px; }
+  .pos { color: var(--good); }
+  .neg { color: var(--bad); }
+  .breakdown { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .breakdown td { padding: 6px 4px; border-bottom: 1px solid #eee; }
+  .breakdown td:last-child { text-align: right; }
+  .breakdown tr.total td { font-weight: bold; border-top: 2px solid var(--green); }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .offer-box {
+    background: #fff6da;
+    border-left: 5px solid var(--gold);
+    padding: 14px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+  .offer-box strong { font-size: 22px; display: block; margin: 4px 0; }
+  .offer-box input { width: 80px; padding: 4px; border: 1px solid #ccc; border-radius: 4px; }
+  canvas { width: 100%; height: 280px; display: block; }
+  .legend { display: flex; gap: 18px; font-size: 13px; margin-top: 8px; color: #444; }
+  .legend span::before {
+    content: "";
+    display: inline-block;
+    width: 12px; height: 12px;
+    border-radius: 3px;
+    margin-right: 6px;
+    vertical-align: -1px;
+    background: var(--c);
+  }
+  .btn {
+    background: var(--rust);
+    color: #fff;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+  }
+  .btn:hover { background: #943f2c; }
+  .btn.small { padding: 4px 10px; font-size: 12px; background: #999; }
+  .compare { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+  .compare th { text-align: left; color: var(--muted); font-weight: normal; border-bottom: 2px solid var(--green); padding: 6px 4px; }
+  .compare td { padding: 6px 4px; border-bottom: 1px solid #eee; }
+  .compare .pill { color: #fff; border-radius: 10px; padding: 2px 8px; font-weight: bold; }
+  .empty { color: var(--muted); font-size: 14px; margin-top: 10px; }
+  .name-row { display: flex; gap: 8px; }
+  .name-row input { flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 6px; }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .two-col { grid-template-columns: 1fr; }
+    .grade-card { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🏠 Rental Deal Analyzer</h1>
+    <p>Plug in a property and get an instant A–F grade, a max offer price and a 10-year projection.</p>
+  </div>
+  <nav>
+    <a href="scratch.html">← Real Estate 101</a>
+    <a href="index.html">My Résumé</a>
+  </nav>
+</header>
+
+<main>
+  <!-- INPUTS -->
+  <section class="panel">
+    <h2>The Property</h2>
+    <h3>Try an example</h3>
+    <div class="presets">
+      <button data-preset="provo">Provo Duplex</button>
+      <button data-preset="midwest">Midwest Single Family</button>
+      <button data-preset="raleigh">Raleigh Townhome</button>
+      <button data-preset="flop">Money Pit</button>
+    </div>
+
+    <h3>Purchase</h3>
+    <div class="field"><label for="price">Purchase price</label><span class="input-wrap"><input id="price" type="number" step="1000"></span><span class="unit">$</span></div>
+    <div class="field"><label for="downPct">Down payment</label><span class="input-wrap"><input id="downPct" type="number" step="1"></span><span class="unit">%</span></div>
+    <div class="field"><label for="closing">Closing costs</label><span class="input-wrap"><input id="closing" type="number" step="500"></span><span class="unit">$</span></div>
+    <div class="field"><label for="rehab">Repairs / rehab</label><span class="input-wrap"><input id="rehab" type="number" step="500"></span><span class="unit">$</span></div>
+
+    <h3>Loan</h3>
+    <div class="field"><label for="rate">Interest rate</label><span class="input-wrap"><input id="rate" type="number" step="0.125"></span><span class="unit">%</span></div>
+    <div class="field"><label for="term">Loan term</label><span class="input-wrap"><input id="term" type="number" step="5"></span><span class="unit">yrs</span></div>
+
+    <h3>Income (monthly)</h3>
+    <div class="field"><label for="rent">Total rent</label><span class="input-wrap"><input id="rent" type="number" step="25"></span><span class="unit">$</span></div>
+    <div class="field"><label for="otherIncome">Other income</label><span class="input-wrap"><input id="otherIncome" type="number" step="10"></span><span class="unit">$</span></div>
+    <div class="field"><label for="vacancy">Vacancy</label><span class="input-wrap"><input id="vacancy" type="number" step="1"></span><span class="unit">%</span></div>
+
+    <h3>Expenses</h3>
+    <div class="field"><label for="tax">Property tax (yearly)</label><span class="input-wrap"><input id="tax" type="number" step="100"></span><span class="unit">$</span></div>
+    <div class="field"><label for="insurance">Insurance (yearly)</label><span class="input-wrap"><input id="insurance" type="number" step="100"></span><span class="unit">$</span></div>
+    <div class="field"><label for="hoa">HOA / utilities (monthly)</label><span class="input-wrap"><input id="hoa" type="number" step="10"></span><span class="unit">$</span></div>
+    <div class="field"><label for="maint">Maintenance</label><span class="input-wrap"><input id="maint" type="number" step="1"></span><span class="unit">% rent</span></div>
+    <div class="field"><label for="capex">CapEx reserves</label><span class="input-wrap"><input id="capex" type="number" step="1"></span><span class="unit">% rent</span></div>
+    <div class="field"><label for="mgmt">Property management</label><span class="input-wrap"><input id="mgmt" type="number" step="1"></span><span class="unit">% rent</span></div>
+
+    <h3>Growth</h3>
+    <div class="field"><label for="appreciation">Appreciation</label><span class="input-wrap"><input id="appreciation" type="number" step="0.5"></span><span class="unit">%/yr</span></div>
+    <div class="field"><label for="rentGrowth">Rent &amp; expense growth</label><span class="input-wrap"><input id="rentGrowth" type="number" step="0.5"></span><span class="unit">%/yr</span></div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="right">
+    <div class="panel grade-card">
+      <div class="grade" id="gradeCircle">
+        <div class="letter" id="gradeLetter">–</div>
+        <div class="score" id="gradeScore">score</div>
+      </div>
+      <div>
+        <p class="verdict" id="verdict">–</p>
+        <ul class="reasons" id="reasons"></ul>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="label">Monthly cash flow</div><div class="value" id="sCashFlow">–</div></div>
+      <div class="stat"><div class="label">Cash-on-cash return</div><div class="value" id="sCoc">–</div></div>
+      <div class="stat"><div class="label">Cap rate</div><div class="value" id="sCap">–</div></div>
+      <div class="stat"><div class="label">DSCR</div><div class="value" id="sDscr">–</div></div>
+      <div class="stat"><div class="label">Cash needed</div><div class="value" id="sCash">–</div></div>
+      <div class="stat"><div class="label">Mortgage (P&amp;I)</div><div class="value" id="sMortgage">–</div></div>
+      <div class="stat"><div class="label">NOI (yearly)</div><div class="value" id="sNoi">–</div></div>
+      <div class="stat"><div class="label">1% rule</div><div class="value" id="sOnePct">–</div></div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <h2>Monthly breakdown</h2>
+        <table class="breakdown" id="breakdown"></table>
+      </div>
+      <div class="panel">
+        <h2>What should I offer?</h2>
+        <p style="font-size:14px;margin-top:0">If I want at least <input id="targetCf" type="number" value="200" step="50"> per month in cash flow, the most I should pay is:</p>
+        <div class="offer-box">
+          Max offer price
+          <strong id="maxOffer">–</strong>
+          <span id="offerNote"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>10-year projection</h2>
+      <canvas id="chart"></canvas>
+      <div class="legend">
+        <span style="--c:#1f3b2d">Equity (value minus loan)</span>
+        <span style="--c:#b5523b">Total cash flow collected</span>
+        <span style="--c:#f3c969">Total wealth built</span>
+      </div>
+      <p style="font-size:14px;margin-bottom:0" id="projSummary"></p>
+    </div>
+
+    <div class="panel">
+      <h2>Compare deals</h2>
+      <div class="name-row">
+        <input id="dealName" placeholder="Name this deal (e.g. 123 Main St)">
+        <button class="btn" id="saveBtn">Save deal</button>
+      </div>
+      <div id="compareArea"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // ---------- Presets ----------
+  const presets = {
+    provo:   { price: 489000, downPct: 25, closing: 9000, rehab: 5000, rate: 6.75, term: 30, rent: 3900, otherIncome: 0, vacancy: 5, tax: 2600, insurance: 1500, hoa: 0, maint: 6, capex: 6, mgmt: 8, appreciation: 4, rentGrowth: 3 },
+    midwest: { price: 125000, downPct: 25, closing: 4000, rehab: 6000, rate: 6.75, term: 30, rent: 1700, otherIncome: 50, vacancy: 7, tax: 1800, insurance: 1200, hoa: 0, maint: 8, capex: 8, mgmt: 10, appreciation: 3, rentGrowth: 3 },
+    raleigh: { price: 235000, downPct: 25, closing: 6000, rehab: 0, rate: 6.75, term: 30, rent: 2400, otherIncome: 0, vacancy: 5, tax: 2400, insurance: 1100, hoa: 100, maint: 5, capex: 5, mgmt: 8, appreciation: 4, rentGrowth: 3 },
+    flop:    { price: 400000, downPct: 10, closing: 8000, rehab: 25000, rate: 7.5, term: 30, rent: 2100, otherIncome: 0, vacancy: 10, tax: 3500, insurance: 1800, hoa: 100, maint: 10, capex: 10, mgmt: 10, appreciation: 2, rentGrowth: 2 }
+  };
+  const fields = Object.keys(presets.provo);
+
+  function loadPreset(name) {
+    const p = presets[name];
+    fields.forEach(f => document.getElementById(f).value = p[f]);
+    update();
+  }
+
+  function readInputs() {
+    const d = {};
+    fields.forEach(f => d[f] = parseFloat(document.getElementById(f).value) || 0);
+    return d;
+  }
+
+  // ---------- Math ----------
+  const fmt = n => (n < 0 ? "-$" : "$") + Math.round(Math.abs(n)).toLocaleString();
+  const pct = n => (isFinite(n) ? (n * 100).toFixed(1) + "%" : "–");
+
+  function payment(loan, ratePct, years) {
+    const r = ratePct / 100 / 12, n = years * 12;
+    if (n <= 0) return 0;
+    if (r === 0) return loan / n;
+    return loan * r / (1 - Math.pow(1 + r, -n));
+  }
+
+  function balanceAfter(loan, ratePct, years, months) {
+    const r = ratePct / 100 / 12, pmt = payment(loan, ratePct, years);
+    if (r === 0) return Math.max(loan - pmt * months, 0);
+    const b = loan * Math.pow(1 + r, months) - pmt * (Math.pow(1 + r, months) - 1) / r;
+    return Math.max(b, 0);
+  }
+
+  function analyze(d) {
+    const down = d.price * d.downPct / 100;
+    const loan = d.price - down;
+    const mortgage = payment(loan, d.rate, d.term);
+    const gross = d.rent + d.otherIncome;
+    const vacancyLoss = gross * d.vacancy / 100;
+    const opex = {
+      "Property tax": d.tax / 12,
+      "Insurance": d.insurance / 12,
+      "HOA / utilities": d.hoa,
+      "Maintenance": d.rent * d.maint / 100,
+      "CapEx reserves": d.rent * d.capex / 100,
+      "Management": d.rent * d.mgmt / 100
+    };
+    const opexTotal = Object.values(opex).reduce((a, b) => a + b, 0);
+    const noiMonthly = gross - vacancyLoss - opexTotal;
+    const cashFlow = noiMonthly - mortgage;
+    const cashNeeded = down + d.closing + d.rehab;
+    return {
+      down, loan, mortgage, gross, vacancyLoss, opex, opexTotal,
+      noi: noiMonthly * 12,
+      cashFlow,
+      cashNeeded,
+      cap: d.price > 0 ? (noiMonthly * 12) / d.price : 0,
+      coc: cashNeeded > 0 ? (cashFlow * 12) / cashNeeded : 0,
+      dscr: mortgage > 0 ? noiMonthly / mortgage : Infinity,
+      onePct: d.price > 0 ? d.rent / d.price : 0
+    };
+  }
+
+  // Score out of 100, built from four parts
+  function grade(a) {
+    const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+    const cocPts  = clamp(a.coc / 0.10, 0, 1) * 35;          // 10%+ CoC = full
+    const cfPts   = clamp(a.cashFlow / 400, 0, 1) * 25;      // $400+/mo = full
+    const capPts  = clamp((a.cap - 0.03) / 0.05, 0, 1) * 20; // 3% -> 8% cap
+    const dscrPts = clamp((a.dscr - 1) / 0.4, 0, 1) * 20;    // 1.0 -> 1.4 DSCR
+    const score = Math.round(cocPts + cfPts + capPts + dscrPts);
+    let letter, color, verdict;
+    if (score >= 85)      { letter = "A"; color = "var(--good)"; verdict = "Great deal — move fast!"; }
+    else if (score >= 70) { letter = "B"; color = "#4f9a5a"; verdict = "Solid deal worth pursuing"; }
+    else if (score >= 55) { letter = "C"; color = "var(--ok)"; verdict = "Maybe — negotiate the price down"; }
+    else if (score >= 40) { letter = "D"; color = "#d9711f"; verdict = "Weak — only if you expect big appreciation"; }
+    else                  { letter = "F"; color = "var(--bad)"; verdict = a.cashFlow < 0 ? "Pass. This one loses money." : "Pass. Too little return for the cash you'd tie up."; }
+    return { score, letter, color, verdict };
+  }
+
+  function reasonsFor(a) {
+    const r = [];
+    if (a.cashFlow < 0) r.push(`❌ Negative cash flow: you'd pay ${fmt(-a.cashFlow)} out of pocket every month.`);
+    else if (a.cashFlow < 150) r.push(`⚠️ Thin cash flow (${fmt(a.cashFlow)}/mo). One repair could wipe out a year of profit.`);
+    else r.push(`✅ Healthy cash flow of ${fmt(a.cashFlow)}/mo.`);
+    if (a.coc >= 0.08) r.push(`✅ Cash-on-cash return of ${pct(a.coc)} beats the 8% target.`);
+    else r.push(`⚠️ Cash-on-cash return of ${pct(a.coc)} is under the 8% target.`);
+    if (a.dscr < 1) r.push(`❌ DSCR under 1.0. Rent doesn't cover the mortgage, so many lenders would say no.`);
+    else if (a.dscr < 1.25) r.push(`⚠️ DSCR of ${a.dscr.toFixed(2)} is tight. Lenders usually want 1.25+.`);
+    else r.push(`✅ DSCR of ${a.dscr.toFixed(2)} gives a good safety cushion.`);
+    r.push(a.onePct >= 0.01 ? `✅ Passes the 1% rule.` : `ℹ️ Rent is ${(a.onePct * 100).toFixed(2)}% of price (1% rule not met).`);
+    return r;
+  }
+
+  // Highest price that still hits the target cash flow (binary search)
+  function maxOffer(d, target) {
+    let lo = 0, hi = Math.max(d.price * 3, 100000);
+    const cfAt = p => analyze({ ...d, price: p }).cashFlow;
+    if (cfAt(1) < target) return null;
+    for (let i = 0; i < 60; i++) {
+      const mid = (lo + hi) / 2;
+      if (cfAt(mid) >= target) lo = mid; else hi = mid;
+    }
+    return Math.floor(lo / 1000) * 1000;
+  }
+
+  function project(d, a) {
+    const years = [], equity = [], cumCf = [], wealth = [];
+    let totalCf = 0;
+    const g = d.rentGrowth / 100;
+    for (let y = 0; y <= 10; y++) {
+      if (y > 0) {
+        const growth = Math.pow(1 + g, y - 1);
+        const noiY = (a.gross - a.vacancyLoss - a.opexTotal) * growth * 12;
+        totalCf += noiY - a.mortgage * 12;
+      }
+      const value = d.price * Math.pow(1 + d.appreciation / 100, y);
+      const bal = balanceAfter(a.loan, d.rate, d.term, y * 12);
+      years.push(y);
+      equity.push(value - bal);
+      cumCf.push(totalCf);
+      wealth.push(value - bal + totalCf);
+    }
+    return { years, equity, cumCf, wealth };
+  }
+
+  // ---------- Chart ----------
+  function drawChart(p) {
+    const canvas = document.getElementById("chart");
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, w, h);
+
+    const pad = { l: 70, r: 15, t: 15, b: 30 };
+    const all = [...p.equity, ...p.cumCf, ...p.wealth];
+    let min = Math.min(0, ...all), max = Math.max(...all);
+    if (max === min) max = min + 1;
+    const x = i => pad.l + (i / 10) * (w - pad.l - pad.r);
+    const y = v => pad.t + (1 - (v - min) / (max - min)) * (h - pad.t - pad.b);
+
+    ctx.font = "12px Helvetica, Arial, sans-serif";
+    ctx.fillStyle = "#6b6b6b";
+    ctx.strokeStyle = "#e5e5e5";
+    for (let i = 0; i <= 4; i++) {
+      const v = min + (max - min) * i / 4;
+      ctx.beginPath(); ctx.moveTo(pad.l, y(v)); ctx.lineTo(w - pad.r, y(v)); ctx.stroke();
+      ctx.textAlign = "right";
+      ctx.fillText(fmt(v), pad.l - 8, y(v) + 4);
+    }
+    ctx.textAlign = "center";
+    p.years.forEach(i => ctx.fillText("Yr " + i, x(i), h - 8));
+
+    if (min < 0) {
+      ctx.strokeStyle = "#999";
+      ctx.beginPath(); ctx.moveTo(pad.l, y(0)); ctx.lineTo(w - pad.r, y(0)); ctx.stroke();
+    }
+
+    const line = (data, color) => {
+      ctx.strokeStyle = color; ctx.lineWidth = 3;
+      ctx.beginPath();
+      data.forEach((v, i) => i ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v)));
+      ctx.stroke(); ctx.lineWidth = 1;
+    };
+    line(p.wealth, "#f3c969");
+    line(p.equity, "#1f3b2d");
+    line(p.cumCf, "#b5523b");
+  }
+
+  // ---------- Saved deals ----------
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem("dealAnalyzerSaved") || "[]"); } catch (e) { saved = []; }
+  function persist() { try { localStorage.setItem("dealAnalyzerSaved", JSON.stringify(saved)); } catch (e) {} }
+
+  function renderCompare() {
+    const area = document.getElementById("compareArea");
+    if (!saved.length) { area.innerHTML = '<p class="empty">No saved deals yet. Save a few and compare them side by side.</p>'; return; }
+    const best = Math.max(...saved.map(s => s.score));
+    area.innerHTML = `<table class="compare">
+      <tr><th>Deal</th><th>Grade</th><th>Price</th><th>Cash flow</th><th>CoC</th><th>Cap</th><th></th></tr>
+      ${saved.map((s, i) => `<tr>
+        <td>${s.score === best ? "⭐ " : ""}${s.name}</td>
+        <td><span class="pill" style="background:${s.color}">${s.letter}</span></td>
+        <td>${fmt(s.price)}</td>
+        <td class="${s.cashFlow >= 0 ? "pos" : "neg"}">${fmt(s.cashFlow)}</td>
+        <td>${pct(s.coc)}</td><td>${pct(s.cap)}</td>
+        <td><button class="btn small" data-load="${i}">Load</button> <button class="btn small" data-del="${i}">✕</button></td>
+      </tr>`).join("")}
+    </table>`;
+  }
+
+  document.getElementById("saveBtn").addEventListener("click", () => {
+    const d = readInputs(), a = analyze(d), g = grade(a);
+    const nameInput = document.getElementById("dealName");
+    const name = (nameInput.value.trim() || `Deal ${saved.length + 1}`).replace(/[<>]/g, "");
+    saved.push({ name, inputs: d, price: d.price, cashFlow: a.cashFlow, coc: a.coc, cap: a.cap, score: g.score, letter: g.letter, color: g.color });
+    nameInput.value = "";
+    persist(); renderCompare();
+  });
+
+  document.getElementById("compareArea").addEventListener("click", e => {
+    const del = e.target.dataset.del, load = e.target.dataset.load;
+    if (del !== undefined) { saved.splice(+del, 1); persist(); renderCompare(); }
+    if (load !== undefined) {
+      const d = saved[+load].inputs;
+      fields.forEach(f => document.getElementById(f).value = d[f]);
+      update();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
+
+  // ---------- Main update ----------
+  function setVal(id, text, cls) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = "value" + (cls ? " " + cls : "");
+  }
+
+  function update() {
+    const d = readInputs();
+    const a = analyze(d);
+    const g = grade(a);
+
+    const circle = document.getElementById("gradeCircle");
+    circle.style.background = g.color;
+    document.getElementById("gradeLetter").textContent = g.letter;
+    document.getElementById("gradeScore").textContent = g.score + " / 100";
+    document.getElementById("verdict").textContent = g.verdict;
+    document.getElementById("reasons").innerHTML = reasonsFor(a).map(r => `<li>${r}</li>`).join("");
+
+    setVal("sCashFlow", fmt(a.cashFlow), a.cashFlow >= 0 ? "pos" : "neg");
+    setVal("sCoc", pct(a.coc), a.coc >= 0.08 ? "pos" : a.coc < 0 ? "neg" : "");
+    setVal("sCap", pct(a.cap));
+    setVal("sDscr", isFinite(a.dscr) ? a.dscr.toFixed(2) : "No loan", a.dscr >= 1.25 ? "pos" : a.dscr < 1 ? "neg" : "");
+    setVal("sCash", fmt(a.cashNeeded));
+    setVal("sMortgage", fmt(a.mortgage));
+    setVal("sNoi", fmt(a.noi));
+    setVal("sOnePct", a.onePct >= 0.01 ? "Pass ✅" : "Fail", a.onePct >= 0.01 ? "pos" : "neg");
+
+    const rows = [["Rent + other income", a.gross], ["Vacancy", -a.vacancyLoss]];
+    Object.entries(a.opex).forEach(([k, v]) => rows.push([k, -v]));
+    rows.push(["Mortgage (P&I)", -a.mortgage]);
+    document.getElementById("breakdown").innerHTML =
+      rows.map(([k, v]) => `<tr><td>${k}</td><td class="${v < 0 ? "neg" : ""}">${fmt(v)}</td></tr>`).join("") +
+      `<tr class="total"><td>Cash flow</td><td class="${a.cashFlow >= 0 ? "pos" : "neg"}">${fmt(a.cashFlow)}</td></tr>`;
+
+    const target = parseFloat(document.getElementById("targetCf").value) || 0;
+    const offer = maxOffer(d, target);
+    const offerEl = document.getElementById("maxOffer");
+    const note = document.getElementById("offerNote");
+    if (offer === null) {
+      offerEl.textContent = "No price works";
+      note.textContent = "Even at $0, expenses are too high for that target.";
+    } else {
+      offerEl.textContent = fmt(offer);
+      const diff = d.price - offer;
+      note.textContent = Math.abs(diff) < 1000 ? "The asking price is right at your limit."
+        : diff > 0
+        ? `That's ${fmt(diff)} below the asking price, so negotiate hard.`
+        : `You have ${fmt(-diff)} of room above the asking price.`;
+    }
+
+    const p = project(d, a);
+    drawChart(p);
+    document.getElementById("projSummary").innerHTML =
+      `After 10 years you'd have about <strong>${fmt(p.wealth[10])}</strong> in total wealth from this property, from a starting investment of ${fmt(a.cashNeeded)}.`;
+  }
+
+  // ---------- Wire up ----------
+  document.querySelectorAll("input[type=number]").forEach(el => el.addEventListener("input", update));
+  document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => loadPreset(b.dataset.preset)));
+  window.addEventListener("resize", update);
+
+  loadPreset("provo");
+  renderCompare();
+</script>
+</body>
+</html>
